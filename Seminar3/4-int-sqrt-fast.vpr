@@ -16,8 +16,10 @@ method int_sqrt_fast() {
         invariant x == (res + 1) * (res + 1)
         invariant res * res <= n
     {
+        var variant: Int := n - res
         x := x + 2 * res + 3
         res := res + 1
+        assert n - res < variant
     }
 
     assert res * res <= n && n <= (res + 1) * (res + 1)

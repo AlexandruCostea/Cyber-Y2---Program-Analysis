@@ -12,14 +12,18 @@ method square(n: Int) returns (res: Int)
         invariant i >= 0 && i <= n
         invariant res == i * n
     {
+        var variantOuter: Int := n - i
         var j: Int := 0
         while (j < n)
             invariant j >= 0 && j <= n
             invariant res == i * n + j
         {
+            var variantInner: Int := n - j
             res := res + 1
             j := j + 1
+            assert n - j < variantInner
         }
         i := i + 1
+        assert n - i < variantOuter
     }
 }

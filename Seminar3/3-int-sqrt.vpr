@@ -10,7 +10,9 @@ method int_sqrt() {
     while ((res + 1) * (res + 1) <= n)
         invariant res * res <= n
     {
+        var variant: Int := n - res
         res := res + 1
+        assert n - res < variant
     }
 
     assert res * res <= n && n < (res + 1) * (res + 1)

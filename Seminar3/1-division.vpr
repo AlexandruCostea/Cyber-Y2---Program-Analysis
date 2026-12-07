@@ -14,8 +14,10 @@ method main() {
         invariant m >= 0
         invariant M == res * N + m
     {
+        var variant: Int := m
         m := m - N
         res := res + 1
+        assert m < variant
     }
 
     assert M == res * N + m

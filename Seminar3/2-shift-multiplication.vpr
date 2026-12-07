@@ -16,8 +16,10 @@ method main() {
         if (x % 2 == 1) {
             res := res + y
         }
+        var variant: Int := x
         x := x \ 2    // right shift
         y := y * 2    // left shift
+        assert x < variant
     }
 
     assert res == n * m
