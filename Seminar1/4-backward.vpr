@@ -2,10 +2,15 @@
 //   Assignment:              WP(x := e, Q)        = Q[x/e]
 //   Sequential composition:  WP(S1; S2, Q)        = WP(S1, WP(S2, Q))
 //   Assertions:              WP(assert R, Q)      = R && Q
+//   Assumptions:             WP(assume R, Q)      = R ==> Q
 //
-// If statements don't have a rule in the lecture
-// Build it again
-//   If statements:           WP(if (b) S1 S2, Q)  = (b && WP(S1, Q)) || (!b && WP(S2, Q))
+// If statements don't have a rule in the lecture.
+// Build it from nondeterministic choice:
+//   Nondeterministic choice: WP(S1 [] S2, Q)      = WP(S1, Q) && WP(S2, Q)
+// An if statement can be written as a nondeterministic choice:
+//   if (b) S1 else S2  =  (assume b; S1) [] (assume !b; S2)
+// Applying [], then ;, then assume gives:
+// If statements: WP(if (b) S1 else S2, Q) = (b && WP(S1, Q)) || (!b && WP(S2, Q))
 
 method a(x: Int, y: Int) returns (X: Int, Y: Int)
     requires true
