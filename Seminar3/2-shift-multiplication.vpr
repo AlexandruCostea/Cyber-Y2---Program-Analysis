@@ -1,0 +1,24 @@
+// Multiplication by repeated addition, using shift operations
+
+method main() {
+    var n: Int; var m: Int; var res: Int
+
+    assume n >= 0 && m >= 0
+
+    var x: Int := n
+    var y: Int := m
+    res := 0
+
+    while (x > 0)
+        invariant x >= 0
+        invariant res + x * y == n * m
+    {
+        if (x % 2 == 1) {
+            res := res + y
+        }
+        x := x \ 2    // right shift
+        y := y * 2    // left shift
+    }
+
+    assert res == n * m
+}
