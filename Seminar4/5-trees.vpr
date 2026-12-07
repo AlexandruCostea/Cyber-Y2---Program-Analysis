@@ -1,50 +1,18 @@
+
+function size(t: Tree): Int 
+    ensures result >= 1
+{
+    is_leaf(t) ? 1 : size(left(t)) + size(right(t))
+}
+
 method client() {
     var t: Tree
     t := node(node(leaf(3), leaf(17)), leaf(22))
-
-     assert size(t) == 3
-     assert sum(t) == 42
+    assert size(t) >= 0
 }
 
-// same as 02-tree.vpr 
 domain Tree { 
-
-    // TODO: axiomatize sum and size
-    function size(t: Tree): Int
-    function sum(t: Tree): Int 
-
-    
-    // Option 1: write a definitional axiom that corresponds to a functional program
-    axiom {
-        forall t: Tree :: 
-            size(t) == (is_leaf(t) ? 1 : size(left(t)) + size(right(t)))
-    }
-
-    axiom {
-        forall t: Tree :: 
-            sum(t) == (is_leaf(t) ? value(t) : sum(left(t)) + sum(right(t)))
-    }
-
-    // Option 2: try to come up with multiple axioms; may not terminate on silicon!
-    /*
-    axiom {
-        forall x: Int :: size(leaf(x)) == 0
-    }
-
-    axiom {
-        forall l: Tree, r: Tree :: size(node(l,r)) == size(l) + size(r)
-    }
-
-    axiom {
-        forall x: Int :: sum(leaf(x)) == x
-    }
-
-    axiom {
-        forall l: Tree, r: Tree :: sum(node(l,r)) == sum(l) + sum(r)
-    }
-    */
-
-    
+   
     // constructors
     function leaf(value: Int): Tree // <-- base case
     function node(left: Tree, right: Tree): Tree // composite case

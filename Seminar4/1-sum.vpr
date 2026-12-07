@@ -1,0 +1,20 @@
+// recursive sum of first n numbers
+// sum(n) = 0 + 1 + 2 + ... + n = n * (n + 1) / 2
+
+method sum(n: Int) returns (r: Int)
+    requires n >= 0
+    ensures 2 * r == n * (n + 1)
+{
+    if (n == 0) {
+        r := 0
+    } else {
+        r := sum(n - 1)
+        r := r + n
+    }
+}
+
+method main() {
+    var r: Int
+    r := sum(10)
+    assert r == 55
+}

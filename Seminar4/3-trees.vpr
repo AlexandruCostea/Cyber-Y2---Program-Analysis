@@ -1,19 +1,27 @@
-
-function size(t: Tree): Int 
-    ensures result >= 0
-{
-    is_leaf(t) ? 1 : size(left(t)) + size(right(t))
-}
-
 method client() {
     var t: Tree
     t := node(node(leaf(3), leaf(17)), leaf(22))
-    assert size(t) >= 0
+
+     assert size(t) == 3
+     assert sum(t) == 42
 }
 
-// same as 02-tree.vpr 
 domain Tree { 
-   
+
+    function size(t: Tree): Int
+    function sum(t: Tree): Int 
+
+    axiom def_size {
+        forall t: Tree ::
+            size(t) == (is_leaf(t) ? 1 : size(left(t)) + size(right(t)))
+    }
+
+    axiom def_sum {
+        forall t: Tree ::
+            sum(t) == (is_leaf(t) ? value(t) : sum(left(t)) + sum(right(t)))
+    }
+
+    
     // constructors
     function leaf(value: Int): Tree // <-- base case
     function node(left: Tree, right: Tree): Tree // composite case
