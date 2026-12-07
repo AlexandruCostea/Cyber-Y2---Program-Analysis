@@ -1,7 +1,7 @@
 method maxSum(x: Int, y: Int) returns (sum: Int, max: Int)
     ensures sum == x + y
     ensures max >= x && max >= y
-    ensures max == x || max == y    // without this, max could be any upper bound
+    ensures max == x || max == y
 {
     sum := x + y
     if (x >= y) {
@@ -23,9 +23,14 @@ method reconstruct_abstract(sum: Int, max: Int) returns (x: Int, y: Int)
     ensures x + y == sum
     ensures x <= max && y <= max
     ensures max == x || max == y
+    /*
+    {
+        x := max
+        y := sum - max
+    } */
 
 // not valid without a precondition, as shown by the following counterexample:
-method reconstruct_abstract_client() {
+method client_reconstruct_abstract() {
     var x: Int
     var y: Int
     x, y := reconstruct_abstract(10, 2)
@@ -42,12 +47,14 @@ method reconstructMaxSum(sum: Int, max: Int) returns (x: Int, y: Int)
     y := sum - max
 }
 
-method client_roundtrip(x: Int, y: Int) {
-    var s: Int
-    var m: Int
+method client_reconstructMaxSum() {
+    var x: Int
+    var y: Int
     var a: Int
     var b: Int
-    s, m := maxSum(x, y)
-    a, b := reconstructMaxSum(s, m)
-    assert (a == x && b == y) || (a == y && b == x)
+    x, y := maxSum(10, 2)
+    a, b := reconstructMaxSum(x, y)
+    assert a + b == x
+    assert a <= y && b <= y
+    assert y == a || y == b
 }

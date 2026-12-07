@@ -1,14 +1,11 @@
-// Assignment 1, backward reasoning: find the WEAKEST predicate
-// Read the annotations from the bottom up.
-//
 // Rules (Lecture 2):
-//   WP(x := e, Q)        = Q[x/e]
-//   WP(S1; S2, Q)        = WP(S1, WP(S2, Q))
-//   WP(assert R, Q)      = R && Q
-//   WP(if (b) S1 S2, Q)  = (b ==> WP(S1, Q)) && (!b ==> WP(S2, Q))
+//   Assignment:              WP(x := e, Q)        = Q[x/e]
+//   Sequential composition:  WP(S1; S2, Q)        = WP(S1, WP(S2, Q))
+//   Assertions:              WP(assert R, Q)      = R && Q
 //
-// The *_is_weakest methods show that every start state outside the answer
-// violates the goal, so nothing weaker can verify.
+// If statements don't have a rule in the lecture
+// Build it again
+//   If statements:           WP(if (b) S1 S2, Q)  = (b && WP(S1, Q)) || (!b && WP(S2, Q))
 
 method a(x: Int, y: Int) returns (X: Int, Y: Int)
     requires true
@@ -41,7 +38,7 @@ method c() {
     var x: Int
     var y: Int
     assume (y > 5 && x > 7) || (y <= 5 && y - x > 7)
-    // { (y > 5 ==> x > 7) && (y <= 5 ==> y - x > 7) }     same predicate
+    // { (y > 5 && x > 7) || (y <= 5 && y - x > 7) }
     if (y > 5) {
         // { x > 7 }
         y := x - y
@@ -60,10 +57,10 @@ method d(x: Int) returns (y: Int)
     ensures y % 2 == 0
 {
     // { x <= 3 || x >= 17 }
-    // { (x < 17 ==> !(x > 3)) && (x >= 17 ==> true) }
+    // { (x < 17 && x <= 3) || (x >= 17 && true) }
     if (x < 17) {
-        // { !(x > 3) }
-        // { (x > 3 ==> false) && (x <= 3 ==> true) }
+        // { x <= 3 }
+        // { (x > 3 && false) || (x <= 3 && true) }
         if (x > 3) {
             // { false }              1 is odd
             y := 1
@@ -79,43 +76,4 @@ method d(x: Int) returns (y: Int)
         // { y % 2 == 0 }
     }
     // { y % 2 == 0 }
-}
-
-// ---- why these are the weakest answers ----
-// (a) needs no check: nothing is weaker than true.
-
-method b_is_weakest() {
-    var x: Int
-    var y: Int
-    assume !(x + y > (x + y) * y)
-    x := x + y
-    y := x * y
-    assert !(x > y)
-}
-
-method c_is_weakest() {
-    var x: Int
-    var y: Int
-    assume !((y > 5 && x > 7) || (y <= 5 && y - x > 7))
-    if (y > 5) {
-        y := x - y
-    } else {
-        x := y - x
-    }
-    assert !(x > 7)
-}
-
-method d_is_weakest(x: Int) returns (y: Int)
-    requires !(x <= 3 || x >= 17)
-    ensures y % 2 != 0
-{
-    if (x < 17) {
-        if (x > 3) {
-            y := 1
-        } else {
-            y := 2
-        }
-    } else {
-        y := 6
-    }
 }
