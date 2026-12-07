@@ -1,0 +1,10 @@
+// Assignment 1, exercise 2(e). THIS FILE MUST FAIL.
+// Without "requires sum <= 2 * max" the body cannot establish y <= max.
+method reconstructMaxSum(sum: Int, max: Int) returns (x: Int, y: Int)
+    ensures x + y == sum
+    ensures x <= max && y <= max
+    ensures max == x || max == y
+{
+    x := max
+    y := sum - max
+}

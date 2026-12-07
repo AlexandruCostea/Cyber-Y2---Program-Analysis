@@ -1,0 +1,29 @@
+method max1(x: Int, y: Int) returns (r: Int)
+    ensures r >= x
+    ensures r >= y
+{
+    if (x >= y) {
+        r := x
+    } else {
+        r := y
+    }
+}
+
+method max2(x: Int, y: Int) returns (r: Int)
+    ensures r >= x
+    ensures r >= y
+{
+    r := x
+    if (y > r) {
+        r := y
+    }
+}
+
+method max_wrong(x: Int, y: Int) returns (r: Int)
+    ensures r >= x
+    ensures r >= y
+    // ensures r == x || r == y
+
+{
+    r := (x > 0 ? x : 0) + (y > 0 ? y : 0)
+}

@@ -1,0 +1,111 @@
+// Assignment 1, forward reasoning: find the STRONGEST predicate
+//
+// Rules (Lecture 2):
+//   SP(P, x := e)        = exists x0 :: P[x/x0] && x == e[x/x0]
+//   SP(P, var x)         = exists x :: P
+//   SP(P, assume R)      = P && R
+//   SP(P, if (b) S1 S2)  = SP(P && b, S1) || SP(P && !b, S2)
+//
+// The *_is_strongest methods show the converse: every state allowed by the
+// answer is really reached by the program, so nothing stronger can verify.
+
+method a(x: Int, y: Int) returns (z: Int)
+    requires 0 <= x && x <= y && y < 100
+    ensures 0 <= x && x <= y && y < 100 && z == y - x
+{
+    // { 0 <= x && x <= y && y < 100 }
+    z := y - x
+    // { 0 <= x && x <= y && y < 100 && z == y - x }
+}
+
+method b()
+{
+    var x: Int
+    // { true }
+    assume 0 <= x && x < 100
+    // { 0 <= x && x < 100 }
+    x := 2 * x
+    // { exists x0 :: 0 <= x0 && x0 < 100 && x == 2 * x0 }
+    // simplified: x is even and lies between 0 and 198
+    // { 0 <= x && x < 200 && x % 2 == 0 }
+    assert 0 <= x && x < 200 && x % 2 == 0
+}
+
+method c() {
+    var x: Int
+    var y: Int
+    // { true }
+    assume x > 0 && x < y
+    // { x > 0 && x < y }
+    x := x + 23
+    // { exists x0 :: x0 > 0 && x0 < y && x == x0 + 23 }
+    // substitute x0 = x - 23:
+    // { x > 23 && x - 23 < y }
+    y := y - 3 * x
+    // { exists y0 :: x > 23 && x - 23 < y0 && y == y0 - 3 * x }
+    // substitute y0 = y + 3 * x:
+    // { x > 23 && y + 2 * x > -23 }
+    assert x > 23 && y + 2 * x > -23
+}
+
+method d() {
+    var x: Int
+    var y: Bool
+    // { true }
+    assume x > 0
+    // { x > 0 }
+    x := x + 1
+    // { x > 1 }
+    if (y) {
+        // { x > 1 && y }
+        var z: Int
+        // { x > 1 && y }             z is arbitrary
+        x := x + z
+        // { y }                      so x can now be any integer
+    } else {
+        // { x > 1 && !y }
+        x := 42
+        // { !y && x == 42 }
+    }
+    // { y || (!y && x == 42) }
+    // simplified:
+    // { y || x == 42 }
+    assert y || x == 42
+}
+
+// ---- why these are the strongest answers ----
+// (a) needs no check: it is the precondition plus the exact value of z.
+
+method b_is_strongest(target: Int)
+    requires 0 <= target && target < 200 && target % 2 == 0
+{
+    var x: Int := target \ 2            // a possible start state
+    assert 0 <= x && x < 100
+    x := 2 * x
+    assert x == target
+}
+
+method c_is_strongest(tx: Int, ty: Int)
+    requires tx > 23 && ty + 2 * tx > -23
+{
+    var x: Int := tx - 23               // a possible start state
+    var y: Int := ty + 3 * tx
+    assert x > 0 && x < y
+    x := x + 23
+    y := y - 3 * x
+    assert x == tx && y == ty
+}
+
+method d_is_strongest(tx: Int, y: Bool)
+    requires y || tx == 42
+{
+    var x: Int := 1                     // a possible start state
+    x := x + 1
+    if (y) {
+        var z: Int := tx - 2            // a possible value of z
+        x := x + z
+    } else {
+        x := 42
+    }
+    assert x == tx
+}
